@@ -1,0 +1,53 @@
+# Local and build artifacts
+.local/
+node_modules/
+dist/
+coverage/
+.scannerwork/
+
+# Environment files (not examples)
+.env
+.env.*
+
+# Runtime and build logs
+!.env.example
+*.log
+logs/
+private/
+credentials/
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+*.tmp
+*.temp
+*.swp
+*~
+tmp/
+temp/
+
+# Cache and build metadata
+.cache/
+*.tsbuildinfo
+
+# IDE and editor files
+.idea/
+.vscode/
+.DS_Store
+
+# Media recordings
+recordings/
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+
+# Tirion workspace markers
+.tirion/
+.omega/
+
+# NPM configs
+.npmrc

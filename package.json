@@ -1,0 +1,31 @@
+{
+  "name": "settleowl",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "1.7.0",
+    "@future-agi/omega-sdk": "1.7.0",
+    "@future-agi/omega-memory": "1.7.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "check": "npm run typecheck && npm run build && npm test && npm run coverage",
+    "lookup": "node dist/src/cli/index.js",
+    "smoke:model": "node dist/src/cli/index.js --smoke"
+  }
+}

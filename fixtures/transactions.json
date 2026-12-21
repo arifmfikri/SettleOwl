@@ -1,0 +1,5 @@
+[
+  {"id": "PAY-001", "currency": "USD", "amountMinor": "1005", "status": "settled"},
+  {"id": "PAY-002", "currency": "USD", "amountMinor": "7219", "status": "held"},
+  {"id": "PAY-003", "currency": "JPY", "amountMinor": "1500", "status": "pending"}
+]
