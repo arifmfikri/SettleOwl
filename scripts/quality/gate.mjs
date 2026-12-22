@@ -74,7 +74,7 @@ async function proveGate({ config, sha, scan, report, token, request = fetch }) 
       throw new Error(`Analysis not found in project: ${task.analysisId} revision ${sha}`);
     }
 
-    const statusUrl = `${config.host}/api/qualitygates/project_status?analysisId=${task.analysisId}`;
+    const statusUrl = `${config.host}/api/qualitygates/project_status?analysisId=${encodeURIComponent(task.analysisId)}`;
     const statusReq = await request(statusUrl, {
       redirect: 'error',
       signal: AbortSignal.timeout(10000),
