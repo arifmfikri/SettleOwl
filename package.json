@@ -26,6 +26,7 @@
     "coverage": "vitest run --coverage",
     "check": "npm run typecheck && npm run build && npm test && npm run coverage",
     "lookup": "node dist/src/cli/index.js",
-    "smoke:model": "node dist/src/cli/index.js --smoke"
+    "smoke:model": "node dist/src/cli/index.js --smoke",
+    "verify:quality": "node scripts/quality/verify.mjs"
   }
 }
