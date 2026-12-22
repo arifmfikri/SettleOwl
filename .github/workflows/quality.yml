@@ -39,6 +39,7 @@ jobs:
             -Dsonar.projectKey=${{ steps.pre.outputs.key }}
             -Dsonar.organization=${{ steps.pre.outputs.org }}
             -Dsonar.scm.revision=${{ github.sha }}
+            -Dsonar.scanner.metadataFilePath=${{ github.workspace }}/.scannerwork/report-task.txt
 
       - if: always() && steps.pre.outcome == 'success'
         run: node scripts/quality/record.mjs
