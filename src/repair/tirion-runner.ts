@@ -86,10 +86,10 @@ export function parseTirionResultJson(stdout: string): Record<string, unknown> |
 }
 
 export function checkTirionPermission(cwd: string, capability: 'edit' | 'read' | 'network', target: string) {
-  const res = spawnSync('tirion', ['permissions', 'check', capability, '--target', target, '--json'], {
+  const bin = [process.env.HOME ? join(process.env.HOME, '.local', 'bin', 'tirion') : '/usr/bin/tirion', '/usr/local/bin/tirion', '/usr/bin/tirion'].find((p) => existsSync(p)); if (!bin) return { exitCode: 127, decision: 'Unknown', target }; const res = spawnSync(bin, ['permissions', 'check', capability, '--target', target, '--json'], {
     cwd,
     encoding: 'utf8',
-    env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', ...minimalOllamaEnv() },
+env: { PATH: '/usr/local/bin:/usr/bin:/bin', HOME: process.env.HOME ?? '', ...minimalOllamaEnv() },
     timeout: 10_000,
   });
   const parsed = parseTirionResultJson(res.stdout ?? '');
