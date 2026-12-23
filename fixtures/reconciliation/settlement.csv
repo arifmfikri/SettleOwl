@@ -1,0 +1,17 @@
+batch_id,balance_transaction_id,currency,gross,fee,net
+batch_ref_01,btx_ref_001,USD,10.05,0.30,9.75
+batch_ref_01,btx_ref_002,JPY,1500,50,1450
+batch_ref_01,btx_ref_003,USD,10.5,0,10.50
+batch_ref_01,btx_ref_004,USD,0.01,0.00,0.01
+batch_ref_01,btx_ref_005,USD,9007199254740993.05,1.00,9007199254740992.05
+"batch_ref_01","btx_ref_006","USD","25.5","0.50","25.00"
+batch_a3fd14_01,btx_a3fd14_001,USD,306.68,3.74,302.94
+batch_a3fd14_01,btx_a3fd14_002,JPY,31931,264,31667
+batch_a3fd14_01,btx_a3fd14_101,USD,47.87,0.40,47.47
+batch_a3fd14_01,btx_a3fd14_102,USD,20.00,0.60,19.40
+batch_a3fd14_01,btx_a3fd14_104,USD,18.25,0.55,17.70
+batch_a3fd14_99,btx_a3fd14_105,JPY,4800,120,4680
+batch_a3fd14_01,btx_a3fd14_106,JPY,1200,30,1170
+batch_a3fd14_01,btx_a3fd14_107,USD,10.005,0.00,10.005
+batch_a3fd14_01,btx_a3fd14_108,JPY,1500.5,50,1450.5
+batch_a3fd14_01,btx_a3fd14_109,USD,10.05,0.30,9.74

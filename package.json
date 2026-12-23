@@ -27,6 +27,18 @@
     "check": "npm run typecheck && npm run build && npm test && npm run coverage",
     "lookup": "node dist/src/cli/index.js",
     "smoke:model": "node dist/src/cli/index.js --smoke",
+    "fixtures": "node dist/src/cli/fixtures.js",
+    "replay": "node dist/src/cli/replay.js",
+    "agents:smoke": "node dist/src/cli/agents-smoke.js",
+    "worker": "node dist/src/cli/worker.js",
+    "status": "node dist/src/cli/worker.js status",
+    "resume": "node dist/src/cli/worker.js resume",
+    "repair:smoke": "node dist/src/cli/repair-smoke.js",
+    "smoke": "node dist/src/cli/schedule.js smoke",
+    "demo:crash": "node dist/src/cli/schedule.js demo:crash",
+    "overnight": "node dist/src/cli/schedule.js overnight",
+    "report": "node dist/src/cli/schedule.js report",
+    "audit:run": "node dist/src/cli/schedule.js audit:run",
     "verify:quality": "node scripts/quality/verify.mjs"
   }
 }

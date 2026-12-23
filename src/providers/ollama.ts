@@ -3,7 +3,11 @@ import type { Config } from '../config/index.js';
 import { z } from 'zod';
 import { TransactionSchema } from '../validation/transaction.js';
 
-export function makeProvider(config: Config) {
+export function makeProvider(
+  config: Config,
+  outputSchema: z.ZodType = TransactionSchema,
+  providerId?: string,
+) {
   if (config.OLLAMA_BASE_URL !== 'http://127.0.0.1:11434') {
     throw new Error('Only OLLAMA_BASE_URL http://127.0.0.1:11434 is allowed');
   }
@@ -15,6 +19,7 @@ export function makeProvider(config: Config) {
   }
 
   return createOllamaChatProvider({
+    id: providerId,
     model: 'qwen3.5:4b',
     baseUrl: 'http://127.0.0.1:11434',
     numCtx: config.OLLAMA_NUM_CTX,
@@ -34,7 +39,7 @@ export function makeProvider(config: Config) {
         return globalThis.fetch(input, { ...init, redirect: 'error' });
       }
       if (!body.format) {
-        body.format = z.toJSONSchema(TransactionSchema);
+        body.format = z.toJSONSchema(outputSchema);
         delete body.tools;
       }
       return globalThis.fetch(input, { ...init, body: JSON.stringify(body), redirect: 'error' });

@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "seed": "settleowl-p04-small",
+  "batchCount": 1,
+  "cases": [
+    {
+      "case_id": "ref_usd_standard",
+      "balance_transaction_id": "btx_ref_001",
+      "currency": "USD",
+      "expected_gross_minor": "1005",
+      "expected_fee_minor": "30",
+      "expected_net_minor": "975",
+      "expected_outcome": "match",
+      "category": "clean",
+      "reason": "Manual USD reference: 10.05 gross, 0.30 fee, 9.75 net equals 1005, 30, 975 cents"
+    },
+    {
+      "case_id": "ref_jpy_standard",
+      "balance_transaction_id": "btx_ref_002",
+      "currency": "JPY",
+      "expected_gross_minor": "1500",
+      "expected_fee_minor": "50",
+      "expected_net_minor": "1450",
+      "expected_outcome": "match",
+      "category": "clean",
+      "reason": "Manual JPY zero-decimal reference: 1500 gross, 50 fee, 1450 net equals 1500, 50, 1450 yen"
+    },
+    {
+      "case_id": "ref_usd_decimal_equiv",
+      "balance_transaction_id": "btx_ref_003",
+      "currency": "USD",
+      "expected_gross_minor": "1050",
+      "expected_fee_minor": "0",
+      "expected_net_minor": "1050",
+      "expected_outcome": "match",
+      "category": "clean",
+      "reason": "USD 10.5 and 10.50 both equal 1050 cents with zero fee"
+    },
+    {
+      "case_id": "ref_usd_one_cent_zero_fee",
+      "balance_transaction_id": "btx_ref_004",
+      "currency": "USD",
+      "expected_gross_minor": "1",
+      "expected_fee_minor": "0",
+      "expected_net_minor": "1",
+      "expected_outcome": "match",
+      "category": "clean",
+      "reason": "One cent USD charge with zero fee"
+    },
+    {
+      "case_id": "ref_usd_above_safe_int",
+      "balance_transaction_id": "btx_ref_005",
+      "currency": "USD",
+      "expected_gross_minor": "900719925474099305",
+      "expected_fee_minor": "100",
+      "expected_net_minor": "900719925474099205",
+      "expected_outcome": "match",
+      "category": "clean",
+      "reason": "Amount above Number.MAX_SAFE_INTEGER preserved exactly in BigInt"
+    },
+    {
+      "case_id": "ref_usd_quoted_csv",
+      "balance_transaction_id": "btx_ref_006",
+      "currency": "USD",
+      "expected_gross_minor": "2550",
+      "expected_fee_minor": "50",
+      "expected_net_minor": "2500",
+      "expected_outcome": "match",
+      "category": "clean",
+      "reason": "RFC 4180 quoted CSV row for USD 25.5 gross, 0.50 fee, 25.00 net"
+    },
+    {
+      "case_id": "case_a3fd14_001",
+      "balance_transaction_id": "btx_a3fd14_001",
+      "currency": "USD",
+      "expected_gross_minor": "30668",
+      "expected_fee_minor": "374",
+      "expected_net_minor": "30294",
+      "expected_outcome": "match",
+      "category": "clean",
+      "reason": "Seeded clean USD pair in batch_a3fd14_01"
+    },
+    {
+      "case_id": "case_a3fd14_002",
+      "balance_transaction_id": "btx_a3fd14_002",
+      "currency": "JPY",
+      "expected_gross_minor": "31931",
+      "expected_fee_minor": "264",
+      "expected_net_minor": "31667",
+      "expected_outcome": "match",
+      "category": "clean",
+      "reason": "Seeded clean JPY pair in batch_a3fd14_01"
+    },
+    {
+      "case_id": "case_a3fd14_101",
+      "balance_transaction_id": "btx_a3fd14_101",
+      "currency": "USD",
+      "expected_gross_minor": "4787",
+      "expected_fee_minor": "40",
+      "expected_net_minor": "4747",
+      "expected_outcome": "duplicate_event",
+      "category": "data_conflict",
+      "reason": "Exact duplicate event_id and payload in events.jsonl"
+    },
+    {
+      "case_id": "case_a3fd14_102",
+      "balance_transaction_id": "btx_a3fd14_102",
+      "currency": "USD",
+      "expected_gross_minor": "2000",
+      "expected_fee_minor": "60",
+      "expected_net_minor": "1940",
+      "expected_outcome": "conflicting_event",
+      "category": "data_conflict",
+      "reason": "Conflicting gross and net amounts for same balance_transaction_id"
+    },
+    {
+      "case_id": "case_a3fd14_103",
+      "balance_transaction_id": "btx_a3fd14_103",
+      "currency": "JPY",
+      "expected_gross_minor": "3200",
+      "expected_fee_minor": "100",
+      "expected_net_minor": "3100",
+      "expected_outcome": "missing_in_csv",
+      "category": "data_conflict",
+      "reason": "ID exists in events.jsonl but missing in settlement.csv"
+    },
+    {
+      "case_id": "case_a3fd14_104",
+      "balance_transaction_id": "btx_a3fd14_104",
+      "currency": "USD",
+      "expected_gross_minor": "1825",
+      "expected_fee_minor": "55",
+      "expected_net_minor": "1770",
+      "expected_outcome": "missing_in_events",
+      "category": "data_conflict",
+      "reason": "ID exists in settlement.csv but missing in events.jsonl"
+    },
+    {
+      "case_id": "case_a3fd14_105",
+      "balance_transaction_id": "btx_a3fd14_105",
+      "currency": "JPY",
+      "expected_gross_minor": "4800",
+      "expected_fee_minor": "120",
+      "expected_net_minor": "4680",
+      "expected_outcome": "late_arrival",
+      "category": "data_conflict",
+      "reason": "Event occurred two days earlier and arrived late in a later batch"
+    },
+    {
+      "case_id": "case_a3fd14_106",
+      "balance_transaction_id": "btx_a3fd14_106",
+      "currency": "USD",
+      "expected_gross_minor": "1200",
+      "expected_fee_minor": "30",
+      "expected_net_minor": "1170",
+      "expected_outcome": "currency_mismatch",
+      "category": "data_conflict",
+      "reason": "Event currency is USD while CSV currency is JPY"
+    },
+    {
+      "case_id": "case_a3fd14_107",
+      "balance_transaction_id": "btx_a3fd14_107",
+      "currency": "USD",
+      "expected_gross_minor": null,
+      "expected_fee_minor": null,
+      "expected_net_minor": null,
+      "expected_outcome": "invalid_usd_precision",
+      "category": "format_error",
+      "reason": "USD 10.005 exceeds 2 decimal places"
+    },
+    {
+      "case_id": "case_a3fd14_108",
+      "balance_transaction_id": "btx_a3fd14_108",
+      "currency": "JPY",
+      "expected_gross_minor": null,
+      "expected_fee_minor": null,
+      "expected_net_minor": null,
+      "expected_outcome": "invalid_jpy_fraction",
+      "category": "format_error",
+      "reason": "JPY 1500.5 has disallowed fractional part"
+    },
+    {
+      "case_id": "case_a3fd14_109",
+      "balance_transaction_id": "btx_a3fd14_109",
+      "currency": "USD",
+      "expected_gross_minor": "1005",
+      "expected_fee_minor": "30",
+      "expected_net_minor": "975",
+      "expected_outcome": "net_mismatch_one_cent",
+      "category": "math_error",
+      "reason": "Reported net 974 cents is off by one cent from 975"
+    }
+  ]
+}
