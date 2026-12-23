@@ -54,7 +54,7 @@ describe('Omega scheduled cycle runner, crash resume, wait tracking, and CLI', (
     expect(audit.ok).toBe(true);
     expect(audit.uniqueBatches).toBe(4);
 
-    const waited = await runScheduledCycle({ rootDir: root, runId: 'wait-t1', mode: 'overnight', intervalMs: 35, stopAfterBatches: 2 });
+    const waited = await runScheduledCycle({ rootDir: root, runId: 'wait-t1', mode: 'overnight', intervalMs: 500, stopAfterBatches: 2 });
     expect(waited.processedThisRun).toBe(2);
     const waitAudit = auditRunLog(root, 'wait-t1');
     expect(waitAudit.waitDurationMs).toBeGreaterThan(0);
