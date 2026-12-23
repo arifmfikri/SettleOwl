@@ -1,82 +1,63 @@
 # SettleOwl
 
-SettleOwl is a local settlement lookup CLI for payments engineers, backend developers, QA engineers and financial platform teams. P02 retrieves and verifies one synthetic transaction at a time.
+SettleOwl is a local Settlement Adapter Watch CLI for payments engineering teams. It reconciles synthetic JSONL event feeds against RFC 4180 settlement CSV batches using deterministic `BigInt` minor-unit rules, triages anomalies with two Future AGI Omega `1.7.0` agents running on local Ollama (`qwen3.5:4b`), isolates repair proposals through headless Tirion, and recovers from mid-batch process crashes without duplicating completed work.
 
-## Why minor units matter
+## Why Minor Units Matter
 
-A settlement adapter can misread an integer amount as a decimal amount. For example, USD `"1005"` represents 10 dollars and 5 cents, while JPY `"1500"` represents 1,500 yen. A fixed decimal shift can silently change the value. This release establishes a verified source record for future conversion checks.
+A settlement adapter that applies a fixed decimal shift can silently corrupt money. USD `"1005"` is 10 dollars and 5 cents, while JPY `"1500"` is 1,500 yen. SettleOwl stores all monetary amounts as integer strings and computes arithmetic exclusively with deterministic `BigInt` rules. The LLM never calculates money or relaxes validation.
 
-## Architecture Overview
+## Implemented and Verified Capabilities
 
-1. The CLI accepts a transaction ID and starts `SettlementLookupAgent` with Future AGI Omega 1.7.0.
-2. Qwen receives the ID and requests the read-only `transaction_lookup` tool through local Ollama.
-3. Zod validates the arguments and the matching record in `fixtures/transactions.json`.
-4. Omega returns the result to Qwen. SettleOwl checks the structured response against the ID, currency, amount string and status in the fixture.
+- **Single-record lookup (`src/agents/settlement.ts`):** `SettlementLookupAgent` on Omega `1.7.0` with read-only `transaction_lookup` and Zod verification against `fixtures/transactions.json`.
+- **Synthetic contracts and fixtures (`src/contracts/`, `src/fixtures/`):** Seeded JSONL and CSV generator for USD (0 to 2 decimals) and JPY (0 decimals), including precision edges, values above `Number.MAX_SAFE_INTEGER`, duplicates, delayed arrivals, and conflicts.
+- **Deterministic replay and evaluator (`src/adapters/`, `src/reconcile/`):** RFC 4180 CSV parser and independent comparator classifying `match`, `duplicate`, `pending`, `missing`, `invalid_input`, `source_conflict`, `currency_mismatch`, and `parser_defect_candidate`.
+- **Two-agent Omega workflow (`src/agents/`):** Triage Agent proposes hypotheses from replay evidence; Verification Agent runs in an isolated session without Triage conclusions, executes allowlisted read-only checks, and blocks unverified IDs or numeric edits.
+- **Crash-resumable runtime (`src/runtime/`, `src/schedule/`):** Two-level cross-process locks, atomic checkpoint state, Omega durable-task journaling (`stepKind: 'compute'`), sanitized append-only JSONL run logs, log auditing, and Markdown morning reports.
+- **Isolated repair proposals (`src/repair/`):** Runs headless Tirion in an isolated staging copy under `LocalSandbox`, produces Git-free unified diffs, and links local `quality.json` Sonar evidence (`awaiting_ci` until CI verifies the candidate revision).
 
-No calculations are performed by the LLM. SettleOwl preserves minor units as integer strings.
+## Honest Scope and Limitations (Night Shift 2026)
 
-## Technical Stack
+- **No 6-hour continuous run claim:** A continuous 6-hour (`360` to `390` minute) unattended overnight run was **not** completed before the Night Shift 2026 deadline (`2026-12-24 01:29 WIB`). This repository makes no claim of fulfilling the 6-hour duration requirement.
+- **Sanitized run evidence (`runs/`):** Contains verified shorter executions with local `qwen3.5:4b` and Omega `1.7.0`, including a 3-batch scheduled smoke run (`runs/smoke_g03b_20261224/`) and an authentic mid-batch `kill -9` pull-the-plug recovery compared against an identical-seed control (`runs/demo_plug_r01_20261223/` vs `runs/demo_ctrl_r01_20261223/`). See [runs/README.md](runs/README.md).
+- **Synthetic data only:** All fixtures and run logs are synthetic. Never run SettleOwl on production or employer data.
+- **Single local inference:** Requires local Ollama at `http://127.0.0.1:11434` with `qwen3.5:4b` (context `16384`, `think=false`), one active inference at a time, and no cloud fallback.
 
-Node.js 24, npm, strict TypeScript with ES modules, Zod, Vitest with V8 coverage, Omega and the native Ollama provider.
+## Setup and Commands
 
-## Development Environment Setup
-
-You need Node.js 24, npm and a local Ollama instance at `http://127.0.0.1:11434` with `qwen3.5:4b` already installed. Confirm the model appears in `ollama list` before running a lookup. The context size is 16,384 tokens.
-
-Use `.env.example` as a reference only. The application reads the process environment and provides safe defaults. Unset `OLLAMA_HOST` and `OLLAMA_API_KEY` in the current terminal. Do not store credentials in the project.
+Requires Node.js 24, npm, and local Ollama (`qwen3.5:4b`) for model-backed commands. Deterministic checks run fully offline without a GPU.
 
 ```bash
-# Verify Ollama model availability
-ollama list
-
-# Install dependencies without script execution hooks
 npm ci --ignore-scripts
-
-# Build the TypeScript project
-npm run build
+npm run check
 ```
-
-## CLI Usage Examples
-
-Try any of the three synthetic transactions.
-
-```bash
-# Basic lookup operation
-npm run lookup -- --id PAY-001
-npm run lookup -- --id PAY-002
-npm run lookup -- --id PAY-003
-```
-
-A successful lookup shows the agent, model, ID, currency, minor units, status, tool, validation result and elapsed time. For PAY-002, expect USD, `"7219"` and `held`. An unknown ID, missing tool call or mismatch produces a nonzero exit code.
-
-## Testing and Quality Assurance
-
-After installing dependencies, run the deterministic checks offline. They need no GPU or Ollama service.
 
 | Command | Purpose |
 | --- | --- |
-| `npm run typecheck` | Check TypeScript types |
-| `npm run build` | Compile TypeScript into dist |
-| `npm test` | Run the Vitest suite |
-| `npm run coverage` | Generate `coverage/lcov.info` |
-| `npm run check` | Run type checking, build, tests and coverage in sequence |
+| `npm run check` | Offline typecheck, build, Vitest suite (31 files, 125 tests), and V8 LCOV coverage |
+| `npm run lookup -- --id PAY-001` | Single-record Omega + Qwen lookup (`PAY-001`..`PAY-003`) |
+| `npm run smoke:model` | Real local model lookup across all three baseline IDs |
+| `npm run fixtures` | Generate seeded synthetic JSONL and CSV corpus in `.local/` |
+| `npm run replay` | Run deterministic RFC 4180 CSV and JSONL reconciliation |
+| `npm run agents:smoke` | Run two-agent Triage + independent Verification workflow on Ollama |
+| `npm run repair:smoke` | Run isolated headless Tirion proposal smoke with `quality.json` gate check |
+| `npm run smoke -- --run-id <id> --with-model` | Run 3-batch scheduled smoke cycle |
+| `npm run demo:crash -- --run-id <id> --with-model` | Run 4-batch crash-recovery scenario |
+| `npm run status -- --run-id <id>` / `npm run resume -- --run-id <id>` | Inspect durable checkpoint and resume in a new OS process |
+| `npm run audit:run -- --run-id <id>` / `npm run report -- --run-id <id>` | Audit append-only log integrity and generate Markdown morning report |
+| `npm run verify:quality -- --file .local/inbox/quality.json --sha <40-hex>` | Verify downloaded SonarQube Cloud CI evidence locally |
 
-Run `npm run smoke:model` separately after building. It uses real Omega and local Qwen to verify all three IDs in sequence.
+## Quality Gate and Verification
 
-## Known Limitations
+- GitHub Actions workflow `.github/workflows/quality.yml` runs on pushes to `main`, executes `npm run check`, imports `coverage/lcov.info` into SonarQube Cloud (`arifmfikri_SettleOwl`, EU), waits for the unmodified Quality Gate, and uploads `quality.json`.
+- See [docs/quality.md](docs/quality.md) for the evidence schema and verification flow.
 
-- Synthetic fixtures only. Never use production or employer data.
-- The inference timeout is 60 seconds. No cloud fallback is available.
-- Run one CLI process at a time. The queue serializes requests within a single process.
+## AI Tools and Agent Disclosure
 
-## Development Roadmap
+- **Tirion** (with local Ollama `qwen3.5:4b`): primary coding agent for source code, tests, scripts, configuration, and documentation.
+- **Future AGI Omega `1.7.0`**: runtime orchestrating product agents, tool calls, and durable-task journaling locally.
+- **Codex**: coordination, review, debugging, and verification during P02 to P03.
+- **Antigravity**: coordination, task breakdown, code review, testing, and G03/G03B/final packaging verification during P04 to submission.
 
-Planned work includes JSONL replay, CSV reconciliation, deterministic BigInt arithmetic, adapter regression testing, local patch proposals, crash recovery and overnight reports.
+## License
 
-## AI Coordination Disclosure
-
-Tirion is the primary coding agent. It uses local Qwen to generate code, tests, configuration and documentation. Codex coordinates development, reviews and integrates changes, debugs failures and verifies results. Omega runs SettlementLookupAgent.
-
-## Licensing
-
-This project is distributed under the MIT License. See [LICENSE](LICENSE) for terms and permissions.
+Distributed under the MIT License. See [LICENSE](LICENSE).
